@@ -2,16 +2,31 @@
 
 This repository now includes a runnable implementation of the Seatvio interview simulation platform spec.
 
-## Run
+## Run locally
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
 python app.py
 ```
 
 Open `http://localhost:8000`.
+
+## Deploy on Vercel
+
+This project now includes Vercel serverless configuration:
+
+- `api/index.py` as the Vercel Python entrypoint.
+- `vercel.json` routing all requests to the Python handler.
+- SQLite path automatically switches to `/tmp/seatvio.db` when running on Vercel (`VERCEL` env detected), because the deployment filesystem is read-only outside `/tmp`.
+
+Deploy steps:
+
+1. Import repo in Vercel.
+2. Framework preset: **Other**.
+3. Build command: leave empty.
+4. Output directory: leave empty.
+5. Deploy.
+
+If you were seeing `404 NOT_FOUND`, that typically means Vercel had no valid serverless entrypoint or route mapping for `/`.
 
 ## Implemented feature coverage
 

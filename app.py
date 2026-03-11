@@ -8,9 +8,10 @@ from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
+import os
 
 BASE = Path(__file__).parent
-DB_PATH = BASE / "seatvio.db"
+DB_PATH = Path("/tmp/seatvio.db") if os.getenv("VERCEL") else BASE / "seatvio.db"
 
 ARCHETYPES = [
     "The Validator",
