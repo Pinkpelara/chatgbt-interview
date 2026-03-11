@@ -1,0 +1,27 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seatvio</title><link rel="stylesheet" href="/static/styles.css"></head>
+<body>
+<header><h1>Seatvio</h1><p>So real, you'll get nervous.</p><p class="sub">Complete coverage: Prepare • Perform • Observe • Debrief • Pressure Lab • Salary Negotiation • Countdown</p></header>
+<main>
+<section class="card"><h2>Onboarding & Profile</h2><div id="profile"></div><form id="profile-form">
+<input name="full_name" placeholder="Full name" required>
+<label>Anxiety 1-10 <input name="anxiety_level" type="number" min="1" max="10" required></label>
+<label>Years experience <input name="years_experience" type="number" min="0" max="40" required></label>
+<input name="target_roles" placeholder="Target roles" required>
+<label>Real interview date <input name="interview_date" type="date"></label>
+<label>Plan <select name="plan"><option value="free">Free</option><option value="prep">Prep</option><option value="pro">Pro</option><option value="intensive">Intensive one-time</option></select></label>
+<label><input type="checkbox" name="notifications_enabled" checked> Notifications enabled</label>
+<button>Save profile</button></form></section>
+<section class="card"><h2>Application Setup & Multi-Application Dashboard</h2><form id="application-form">
+<input name="company" placeholder="Company" required><input name="role" placeholder="Role" required><input name="stage" placeholder="Interview stage" value="Onsite" required>
+<textarea name="resume_text" placeholder="Paste resume text" required></textarea><textarea name="jd_text" placeholder="Paste job description" required></textarea><button>Create application + parse docs</button></form><ul id="applications"></ul></section>
+<section class="card"><h2>Prepare Module</h2><label>Application ID <input id="prepare-id" type="number" min="1"></label><button id="load-prepare" type="button">Generate question bank</button><div id="prepare-output"></div>
+<form id="answer-form"><input name="application_id" placeholder="Application ID" type="number" required><input name="question" placeholder="Question" required><textarea name="answer" placeholder="Your answer" required></textarea><label>Confidence 1-100 <input name="confidence" type="number" min="1" max="100" value="60"></label><button>Save answer + flashcard confidence tracking</button></form></section>
+<section class="card"><h2>Perform Module (simulation control panel)</h2><form id="perform-form">
+<input name="application_id" type="number" placeholder="Application ID" required><label>Format <select name="format"><option>One-on-One</option><option>Panel</option><option>Stress Interview</option><option>Technical Screen</option><option>Behavioral Loop</option></select></label>
+<label>Archetype <select name="archetype">{{ARCHETYPES}}</select></label><textarea name="transcript" placeholder="Paste interview transcript" required></textarea><button>End session + generate debrief</button></form><pre id="debrief"></pre></section>
+<section class="card two-col"><div><h2>Observe Module</h2><label>Application ID <input id="observe-id" type="number" min="1"></label><button id="load-observe" type="button">Generate perfect + cautionary runs</button><pre id="observe-output"></pre></div>
+<div><h2>Additional Features</h2><ul><li>Pressure Lab presets.</li><li>Salary negotiation simulator hooks.</li><li>Interview day countdown checklist context.</li><li>Debrief card share format.</li><li>Settings: privacy + notifications + plan gating.</li></ul><button id="load-history" type="button">Load session history</button><pre id="history-output"></pre></div></section>
+<section class="card"><h2>Framework & Coaching Library</h2><ul>{{FRAMEWORKS}}</ul></section>
+</main><script src="/static/app.js"></script></body></html>
