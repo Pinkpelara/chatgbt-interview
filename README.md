@@ -1,28 +1,38 @@
-# Seatvio app build (web-first)
+# Seatvio — AI Interview Simulation Platform
 
-This repo is configured for **web deployment on Vercel** so you can use everything in-browser.
+So real, you'll get nervous.
 
-## Web deployment (Vercel)
+This codebase now provides a **professional web-first implementation baseline** aligned to the Seatvio PRD structure:
 
-1. Import this repository in Vercel.
+- Secure email/password auth flow (no third-party sign-in)
+- Mandatory onboarding fields and anxiety calibration
+- Application-centric architecture (all sessions tied to an Application)
+- Resume/JD parsing outputs (alignment, gaps, strengths, probes, values language)
+- Auto-generated question bank by category and role/company context
+- Prepare workflows with answer analysis flags and confidence/status tracking
+- Perform session capture + debrief artifacts (moment map, 5 dimension scores, hiring probability, next targets)
+- Observe perfect/cautionary runs with split-view payload
+- Session history and product metrics endpoint
+
+## Deploy (Vercel web)
+
+1. Import repo in Vercel.
 2. Framework preset: **Other**.
-3. Leave Build Command and Output Directory empty.
+3. Leave build/output fields empty.
 4. Deploy.
-5. Open your Vercel deployment URL and use the app directly.
 
-The web entrypoint is `api/index.py` (Flask WSGI app) and `vercel.json` routes all paths there.
+`api/index.py` exposes Flask `app` for Vercel.
 
-## Important web runtime note
+## Runtime note
 
-On Vercel serverless, SQLite is stored in `/tmp/seatvio.db`, which is **ephemeral** between cold starts. This is fine for demo/testing flows but not durable production storage.
+SQLite is stored at `/tmp/seatvio.db` on Vercel and is ephemeral across cold starts.
+For durable production persistence, swap storage to managed Postgres.
 
-For persistent web data, move storage to hosted Postgres/Supabase/Neon.
+## Local run (optional)
 
-## Feature coverage
+```bash
+pip install -r requirements.txt
+python app.py
+```
 
-- Onboarding/profile with anxiety calibration, plan, interview date, notification settings.
-- Application setup with resume + JD parsing, skill extraction, and match score.
-- Prepare module question bank + answer persistence + confidence tracking + frameworks.
-- Perform module transcript ingestion + debrief generation (scores, hiring probability, moment map, targets).
-- Observe module perfect/cautionary runs + split view.
-- Session history endpoint for progress tracking.
+Open `http://localhost:8000`.

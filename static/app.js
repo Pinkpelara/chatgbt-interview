@@ -1,73 +1,142 @@
-const q = (s) => document.querySelector(s);
+const $ = (s) => document.querySelector(s);
 
-async function j(url, options = {}) {
-  const r = await fetch(url, {
-    headers: { "Content-Type": "application/json" },
+async function api(url, options = {}) {
+  const res = await fetch(url, {
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
     ...options,
   });
-  return r.json();
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Request failed');
+  return data;
 }
 
-async function loadProfile() {
-  const p = await j("/api/profile");
-  q("#profile").textContent = `Current: ${p.full_name} | Plan: ${p.plan} | Anxiety: ${p.anxiety_level}/10`;
-  const f = q("#profile-form");
-  ["full_name", "anxiety_level", "years_experience", "target_roles", "interview_date", "plan"].forEach((k) => f.elements[k].value = p[k] || "");
-  f.elements.notifications_enabled.checked = !!p.notifications_enabled;
+function formJSON(form) {
+  return Object.fromEntries(new FormData(form).entries());
 }
 
-async function loadApps() {
-  const apps = await j("/api/applications");
-  q("#applications").innerHTML = apps.length
-    ? apps.map(a => `<li>#${a.id} ${a.company} — ${a.role} (match ${a.match_score}%) skills: ${a.skills_json}</li>`).join("")
-    : "<li>Empty state: create your first application.</li>";
+function renderApplications(items) {
+  const el = $('#applications');
+  if (!items.length) {
+    el.innerHTML = `<div class="item">No applications yet. Create one to unlock Prepare, Perform, and Observe.</div>`;
+    return;
+  }
+  el.innerHTML = items.map(a => `
+    <div class="item">
+      <strong>#${a.id} ${a.company_name} — ${a.job_title}</strong><br/>
+      <span class="badge b-ok">Alignment ${a.alignment_score}%</span>
+      <span class="badge b-warn">Readiness ${a.readiness_score}%</span>
+      <div>Skill gaps: ${(a.skill_gaps || []).join(', ') || 'None'}</div>
+      <div>Strengths: ${(a.strengths || []).join(', ') || 'N/A'}</div>
+      <div>Missing keywords: ${(a.missing_keywords || []).join(', ') || 'N/A'}</div>
+    </div>`).join('');
 }
 
-q("#profile-form").addEventListener("submit", async (e) => {
+async function refreshMe() {
+  const me = await api('/api/me');
+  if (!me.authenticated) {
+    $('#auth-state').textContent = 'Signed out';
+    return;
+  }
+  $('#auth-state').textContent = `${me.user.email} · onboarded: ${me.profile?.onboarding_complete ? 'yes' : 'no'}`;
+  try {
+    const apps = await api('/api/applications');
+    renderApplications(apps);
+  } catch {
+    renderApplications([]);
+  }
+}
+
+$('#signup-form').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const f = e.target;
-  await j("/api/profile", { method: "POST", body: JSON.stringify(Object.fromEntries(new FormData(f).entries())) });
-  await loadProfile();
+  try {
+    await api('/api/auth/signup', { method: 'POST', body: JSON.stringify(formJSON(e.target)) });
+    alert('Account created. Please sign in.');
+    e.target.reset();
+  } catch (err) { alert(err.message); }
 });
 
-q("#application-form").addEventListener("submit", async (e) => {
+$('#login-form').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const payload = Object.fromEntries(new FormData(e.target).entries());
-  const result = await j("/api/applications", { method: "POST", body: JSON.stringify(payload) });
-  alert(`Application created. Match score ${result.match_score}%.`);
-  e.target.reset();
-  await loadApps();
+  try {
+    await api('/api/auth/login', { method: 'POST', body: JSON.stringify(formJSON(e.target)) });
+    await refreshMe();
+  } catch (err) { alert(err.message); }
 });
 
-q("#load-prepare").addEventListener("click", async () => {
-  const id = q("#prepare-id").value;
-  const data = await j(`/api/prepare/${id}`);
-  q("#prepare-output").textContent = JSON.stringify(data, null, 2);
+$('#logout').addEventListener('click', async () => {
+  await api('/api/auth/logout', { method: 'POST' });
+  await refreshMe();
 });
 
-q("#answer-form").addEventListener("submit", async (e) => {
+$('#onboarding-form').addEventListener('submit', async (e) => {
   e.preventDefault();
-  await j("/api/answers", { method: "POST", body: JSON.stringify(Object.fromEntries(new FormData(e.target).entries())) });
-  alert("Saved. Confidence tracked for flashcard repetition.");
-  e.target.reset();
+  try {
+    await api('/api/onboarding', { method: 'POST', body: JSON.stringify(formJSON(e.target)) });
+    alert('Onboarding saved.');
+    await refreshMe();
+  } catch (err) { alert(err.message); }
 });
 
-q("#perform-form").addEventListener("submit", async (e) => {
+$('#application-form').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const data = await j("/api/perform", { method: "POST", body: JSON.stringify(Object.fromEntries(new FormData(e.target).entries())) });
-  q("#debrief").textContent = JSON.stringify(data.debrief, null, 2);
+  try {
+    await api('/api/applications', { method: 'POST', body: JSON.stringify(formJSON(e.target)) });
+    e.target.reset();
+    await refreshMe();
+  } catch (err) { alert(err.message); }
 });
 
-q("#load-observe").addEventListener("click", async () => {
-  const id = q("#observe-id").value;
-  const data = await j(`/api/observe/${id}`);
-  q("#observe-output").textContent = JSON.stringify(data, null, 2);
+$('#load-prepare').addEventListener('click', async () => {
+  const appId = $('#prepare-app-id').value;
+  try {
+    const data = await api(`/api/applications/${appId}/prepare`);
+    $('#prepare-output').textContent = JSON.stringify(data, null, 2);
+  } catch (err) { alert(err.message); }
 });
 
-q("#load-history").addEventListener("click", async () => {
-  const data = await j("/api/history");
-  q("#history-output").textContent = JSON.stringify(data, null, 2);
+$('#answer-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    const data = await api('/api/answers', { method: 'POST', body: JSON.stringify(formJSON(e.target)) });
+    $('#prepare-output').textContent = JSON.stringify(data, null, 2);
+  } catch (err) { alert(err.message); }
 });
 
-loadProfile();
-loadApps();
+$('#session-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    const payload = formJSON(e.target);
+    payload.characters = ['Skeptic', 'Friendly Champion', 'Silent Observer'];
+    const data = await api('/api/sessions', { method: 'POST', body: JSON.stringify(payload) });
+    $('#debrief').textContent = JSON.stringify(data, null, 2);
+  } catch (err) { alert(err.message); }
+});
+
+$('#load-history').addEventListener('click', async () => {
+  try {
+    const data = await api('/api/sessions/history');
+    $('#history-output').textContent = JSON.stringify(data, null, 2);
+  } catch (err) { alert(err.message); }
+});
+
+$('#load-observe').addEventListener('click', async () => {
+  try {
+    const sessionId = $('#observe-session-id').value;
+    const data = await api(`/api/observe/${sessionId}`);
+    $('#observe-output').textContent = JSON.stringify(data, null, 2);
+  } catch (err) { alert(err.message); }
+});
+
+$('#load-metrics').addEventListener('click', async () => {
+  try {
+    const data = await api('/api/metrics');
+    $('#metrics-output').textContent = JSON.stringify(data, null, 2);
+  } catch (err) { alert(err.message); }
+});
+
+$('#flashcard-next').addEventListener('click', () => {
+  alert('Flashcard mode cue: prioritize low-confidence answers (1-2 stars), then rehearse 3-star, then 4-5 star maintenance.');
+});
+
+refreshMe();

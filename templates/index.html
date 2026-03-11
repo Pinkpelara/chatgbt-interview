@@ -1,27 +1,136 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Seatvio</title><link rel="stylesheet" href="/static/styles.css"></head>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Seatvio — So real, you'll get nervous.</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
 <body>
-<header><h1>Seatvio</h1><p>So real, you'll get nervous.</p><p class="sub">Complete coverage: Prepare • Perform • Observe • Debrief • Pressure Lab • Salary Negotiation • Countdown</p></header>
-<main>
-<section class="card"><h2>Onboarding & Profile</h2><div id="profile"></div><form id="profile-form">
-<input name="full_name" placeholder="Full name" required>
-<label>Anxiety 1-10 <input name="anxiety_level" type="number" min="1" max="10" required></label>
-<label>Years experience <input name="years_experience" type="number" min="0" max="40" required></label>
-<input name="target_roles" placeholder="Target roles" required>
-<label>Real interview date <input name="interview_date" type="date"></label>
-<label>Plan <select name="plan"><option value="free">Free</option><option value="prep">Prep</option><option value="pro">Pro</option><option value="intensive">Intensive one-time</option></select></label>
-<label><input type="checkbox" name="notifications_enabled" checked> Notifications enabled</label>
-<button>Save profile</button></form></section>
-<section class="card"><h2>Application Setup & Multi-Application Dashboard</h2><form id="application-form">
-<input name="company" placeholder="Company" required><input name="role" placeholder="Role" required><input name="stage" placeholder="Interview stage" value="Onsite" required>
-<textarea name="resume_text" placeholder="Paste resume text" required></textarea><textarea name="jd_text" placeholder="Paste job description" required></textarea><button>Create application + parse docs</button></form><ul id="applications"></ul></section>
-<section class="card"><h2>Prepare Module</h2><label>Application ID <input id="prepare-id" type="number" min="1"></label><button id="load-prepare" type="button">Generate question bank</button><div id="prepare-output"></div>
-<form id="answer-form"><input name="application_id" placeholder="Application ID" type="number" required><input name="question" placeholder="Question" required><textarea name="answer" placeholder="Your answer" required></textarea><label>Confidence 1-100 <input name="confidence" type="number" min="1" max="100" value="60"></label><button>Save answer + flashcard confidence tracking</button></form></section>
-<section class="card"><h2>Perform Module (simulation control panel)</h2><form id="perform-form">
-<input name="application_id" type="number" placeholder="Application ID" required><label>Format <select name="format"><option>One-on-One</option><option>Panel</option><option>Stress Interview</option><option>Technical Screen</option><option>Behavioral Loop</option></select></label>
-<label>Archetype <select name="archetype">{{ARCHETYPES}}</select></label><textarea name="transcript" placeholder="Paste interview transcript" required></textarea><button>End session + generate debrief</button></form><pre id="debrief"></pre></section>
-<section class="card two-col"><div><h2>Observe Module</h2><label>Application ID <input id="observe-id" type="number" min="1"></label><button id="load-observe" type="button">Generate perfect + cautionary runs</button><pre id="observe-output"></pre></div>
-<div><h2>Additional Features</h2><ul><li>Pressure Lab presets.</li><li>Salary negotiation simulator hooks.</li><li>Interview day countdown checklist context.</li><li>Debrief card share format.</li><li>Settings: privacy + notifications + plan gating.</li></ul><button id="load-history" type="button">Load session history</button><pre id="history-output"></pre></div></section>
-<section class="card"><h2>Framework & Coaching Library</h2><ul>{{FRAMEWORKS}}</ul></section>
-</main><script src="/static/app.js"></script></body></html>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <h1>SEATVIO</h1>
+        <p>AI Interview Simulation Platform — <strong>So real, you'll get nervous.</strong></p>
+      </div>
+      <div class="top-actions">
+        <span id="auth-state">Signed out</span>
+        <button id="logout" class="ghost">Log out</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="card" id="auth-card">
+        <h2>Account Access</h2>
+        <div class="grid-2">
+          <form id="signup-form" class="stack">
+            <h3>Create Account</h3>
+            <input name="full_name" placeholder="Full name" required />
+            <input name="email" type="email" placeholder="Email" required />
+            <input name="password" type="password" placeholder="Password (8+ chars)" required />
+            <button>Create account</button>
+          </form>
+          <form id="login-form" class="stack">
+            <h3>Sign In</h3>
+            <input name="email" type="email" placeholder="Email" required />
+            <input name="password" type="password" placeholder="Password" required />
+            <button>Sign in</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Onboarding (3-Step)</h2>
+        <form id="onboarding-form" class="stack">
+          <div class="grid-3">
+            <input name="current_role" placeholder="Current role" required />
+            <select name="years_experience">
+              <option>0-1</option><option>1-3</option><option selected>3-5</option><option>5-10</option><option>10+</option>
+            </select>
+            <input name="current_industry" placeholder="Current industry" required />
+            <input name="target_industry" placeholder="Target industry" required />
+            <select name="work_arrangement"><option>Remote</option><option>Hybrid</option><option>On-site</option></select>
+            <label>Anxiety (1-10)<input name="anxiety_level" type="range" min="1" max="10" value="6"/></label>
+          </div>
+          <textarea name="interview_difficulty_text" placeholder="Describe what makes interviews hard for you..."></textarea>
+          <div class="grid-2">
+            <input name="linkedin_url" placeholder="LinkedIn URL (optional)" />
+            <input name="portfolio_url" placeholder="Portfolio URL (optional)" />
+          </div>
+          <button>Save onboarding</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Application Setup</h2>
+        <form id="application-form" class="stack">
+          <div class="grid-4">
+            <input name="company_name" placeholder="Company name" required />
+            <input name="job_title" placeholder="Job title" required />
+            <select name="stage"><option>Applied</option><option>Phone Screen Scheduled</option><option>First Round Scheduled</option><option>Panel/Final Round Scheduled</option></select>
+            <input name="real_interview_date" type="date" />
+          </div>
+          <textarea name="jd_text" placeholder="Paste full job description" required></textarea>
+          <textarea name="resume_text" placeholder="Paste resume text" required></textarea>
+          <button>Create application + generate question bank</button>
+        </form>
+        <div id="applications" class="list"></div>
+      </section>
+
+      <section class="card">
+        <h2>Prepare Module</h2>
+        <div class="grid-3">
+          <input id="prepare-app-id" type="number" placeholder="Application ID" />
+          <button id="load-prepare" class="ghost">Load Prepare Workspace</button>
+          <button id="flashcard-next" class="ghost">Flashcard: Next Low Confidence</button>
+        </div>
+        <div id="prepare-output" class="mono"></div>
+        <form id="answer-form" class="stack">
+          <div class="grid-3">
+            <input name="question_id" type="number" placeholder="Question ID" required />
+            <input name="confidence_rating" type="number" min="1" max="5" value="3" />
+            <input name="practice_count" type="number" min="1" value="1" />
+          </div>
+          <textarea name="answer_text" placeholder="Build your answer here..." required></textarea>
+          <button>Analyze + Save Answer</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Perform Module</h2>
+        <form id="session-form" class="stack">
+          <div class="grid-4">
+            <input name="application_id" type="number" placeholder="Application ID" required />
+            <select name="stage"><option>Phone Screen</option><option>First Round</option><option>Panel Interview</option><option>Final Round</option><option>Case Interview</option><option>Stress Interview</option></select>
+            <select name="intensity"><option>Warm-Up</option><option selected>Standard</option><option>High Pressure</option></select>
+            <input name="duration_minutes" type="number" value="45" />
+          </div>
+          <textarea name="transcript" placeholder="Paste interview transcript from spoken simulation..."></textarea>
+          <button>End Session + Generate Debrief</button>
+        </form>
+        <div id="debrief" class="mono"></div>
+      </section>
+
+      <section class="card grid-2">
+        <div>
+          <h2>Observe Module</h2>
+          <div class="grid-2">
+            <input id="observe-session-id" type="number" placeholder="Session ID" />
+            <button id="load-observe" class="ghost">Generate Perfect + Cautionary</button>
+          </div>
+          <div id="observe-output" class="mono"></div>
+        </div>
+        <div>
+          <h2>Session History & Metrics</h2>
+          <button id="load-history" class="ghost">Load history</button>
+          <button id="load-metrics" class="ghost">Load success metrics</button>
+          <div id="history-output" class="mono"></div>
+          <div id="metrics-output" class="mono"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
