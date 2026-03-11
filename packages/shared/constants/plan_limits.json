@@ -1,0 +1,6 @@
+{
+  "free": {"sessions_per_month": 2, "observe": false, "pressure_lab": false},
+  "prep": {"sessions_per_month": -1, "observe": false, "pressure_lab": true},
+  "pro": {"sessions_per_month": -1, "observe": true, "pressure_lab": true},
+  "crunch": {"sessions_per_month": -1, "observe": true, "pressure_lab": true, "window_days": 14}
+}

@@ -1,0 +1,28 @@
+version: '3.9'
+services:
+  web-app:
+    build: ./services/web-app
+    ports: ['3000:3000']
+    depends_on: [api-server]
+  api-server:
+    build: ./services/api-server
+    ports: ['8000:8000']
+    environment:
+      - DATABASE_URL=sqlite:////tmp/seatvio.db
+      - AI_ENGINE_URL=http://ai-engine:8100
+  ai-engine:
+    build: ./services/ai-engine
+    ports: ['8100:8100']
+  interview-conductor:
+    build: ./services/interview-conductor
+    ports: ['8200:8200']
+    environment:
+      - STT_URL=http://gpu-workers:8300/transcribe
+      - LLM_URL=http://gpu-workers:8300/generate
+      - TTS_URL=http://gpu-workers:8300/synthesize
+  gpu-workers:
+    build: ./services/gpu-workers
+    ports: ['8300:8300']
+  media-relay:
+    build: ./services/media-relay
+    ports: ['8400:8400']

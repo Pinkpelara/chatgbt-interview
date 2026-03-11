@@ -1,0 +1,8 @@
+{
+  "Skeptic": {"silence_sec": [3,4], "rules": ["Ask for specifics", "Demand personal ownership", "Push for metrics"]},
+  "Friendly Champion": {"silence_sec": [1,2], "rules": ["Warm tone", "Probe edge cases", "Encourage over-share then challenge"]},
+  "Technical Griller": {"silence_sec": [4,5], "rules": ["No pleasantries", "Repeat vague question exactly", "Demand methodology"]},
+  "Distracted Senior": {"silence_sec": [1,8], "rules": ["Late join", "Ask repeats", "Sharp final question"]},
+  "Culture Fit Assessor": {"silence_sec": [2,3], "rules": ["Values alignment", "Conflict style", "Language cues"]},
+  "Silent Observer": {"silence_sec": [0,0], "rules": ["No questions until end", "Visible notes", "One pointed final question"]}
+}

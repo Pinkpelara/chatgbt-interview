@@ -1,38 +1,41 @@
-# Seatvio — AI Interview Simulation Platform
+# SEATVIO — Unified Multi-Service Build (v4-aligned baseline)
 
-So real, you'll get nervous.
+Tagline: **So real, you'll get nervous.**
 
-This codebase now provides a **professional web-first implementation baseline** aligned to the Seatvio PRD structure:
+This repository has been restructured into the 6-service architecture from the unified Seatvio specification:
 
-- Secure email/password auth flow (no third-party sign-in)
-- Mandatory onboarding fields and anxiety calibration
-- Application-centric architecture (all sessions tied to an Application)
-- Resume/JD parsing outputs (alignment, gaps, strengths, probes, values language)
-- Auto-generated question bank by category and role/company context
-- Prepare workflows with answer analysis flags and confidence/status tracking
-- Perform session capture + debrief artifacts (moment map, 5 dimension scores, hiring probability, next targets)
-- Observe perfect/cautionary runs with split-view payload
-- Session history and product metrics endpoint
+- `services/web-app`
+- `services/api-server`
+- `services/ai-engine`
+- `services/interview-conductor`
+- `services/gpu-workers`
+- `services/media-relay`
 
-## Deploy (Vercel web)
+And shared packages:
 
-1. Import repo in Vercel.
-2. Framework preset: **Other**.
-3. Leave build/output fields empty.
-4. Deploy.
+- `packages/shared/types`
+- `packages/shared/constants`
+- `packages/prompts/*`
+- `packages/db/migrations`
 
-`api/index.py` exposes Flask `app` for Vercel.
+## What is implemented now
 
-## Runtime note
+- Full relational schema migration file covering all tables in the unified spec (`001_init.sql`).
+- API server with endpoints for auth, profile, applications, questions, answers, sessions, observe, subscription, countdown.
+- Service stubs for ai-engine, interview-conductor, gpu-workers, media-relay with contract-compatible endpoints.
+- Constants and prompt assets as first-class versioned files.
+- Docker Compose service topology for local orchestration and GPU override profile.
 
-SQLite is stored at `/tmp/seatvio.db` on Vercel and is ephemeral across cold starts.
-For durable production persistence, swap storage to managed Postgres.
-
-## Local run (optional)
+## Run (service-by-service)
 
 ```bash
-pip install -r requirements.txt
-python app.py
+python services/api-server/main.py
+python services/ai-engine/main.py
+python services/interview-conductor/main.py
+python services/gpu-workers/main.py
+python services/media-relay/main.py
 ```
 
-Open `http://localhost:8000`.
+## Vercel note
+
+The existing `api/index.py` entrypoint still supports web deployment and imports the root Flask app. For strict service deployment, host each `services/*` component independently.
